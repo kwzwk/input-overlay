@@ -238,7 +238,8 @@
 						<p class="muted-note analog-notes">
 							ᴿ Razer Synapse needs to be installed and running for analogue inputs to be received from this keyboard.<br/>
 							ᴾ The official firmware only supports polling, which can lead to lag and missed inputs.<br/>
-							ᶠ <a class="accent-link" id="link-analogsense-firmware">Custom firmware with full analog report functionality is available.</a>
+							ᶠ <a class="accent-link" id="link-analogsense-firmware">Custom firmware with full analog report functionality is available.</a><br/>
+							ᶜ Only over the USB cable. Not over the 2.4 GHz receiver or Bluetooth.
 						</p>
 						<p class="muted-note">
 							Analog support comes from <a class="accent-link" id="link-analogsense">Soup</a>. Together with AnalogSense it provides a pretty large range of supported boards, show them some love and PR new boards if you can!<br/>
