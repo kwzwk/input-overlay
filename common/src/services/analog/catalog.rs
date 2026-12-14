@@ -7,6 +7,7 @@ pub struct AnalogKeyboard {
     //ᴿ needs razer synapse
     //ᴾ polling only on the official firmware
     //ᶠ custom firmware available
+    //ᶜ usb cable only
     pub notes: &'static str,
     pub vendor: u16,
 
@@ -52,6 +53,10 @@ pub const ANALOG_KEYBOARDS: &[AnalogKeyboard] = &[
     keyboard("wooting-two-old-firmware", "Wooting Two (Old Firmware)", "", 0x03EB, &[0xFF02]),
 ];
 
+//not a soup keyboard, royuan.rs reads these
+pub const ROYUAN_ID: &str = "royuan-magnetic";
+const ROYUAN_LABEL: &str = "MonsGeek, Akko & other ROYUAN magnetic keyboardsᶜ";
+
 pub const ANALOG_FIRMWARE_URL: &str = "https://analogsense.org/firmware/";
 
 pub struct AnalogChoice {
@@ -60,13 +65,25 @@ pub struct AnalogChoice {
 }
 
 pub fn analog_choices() -> Vec<AnalogChoice> {
-    ANALOG_KEYBOARDS
+    let mut choices: Vec<AnalogChoice> = ANALOG_KEYBOARDS
         .iter()
         .map(|keyboard| AnalogChoice {
             id: keyboard.id,
             label: format!("{}{}", keyboard.name, keyboard.notes),
         })
-        .collect()
+        .collect();
+
+    let at = choices.iter().position(|choice| choice.label.as_str() > ROYUAN_LABEL).unwrap_or(choices.len());
+
+    choices.insert(
+        at,
+        AnalogChoice {
+            id: ROYUAN_ID,
+            label: ROYUAN_LABEL.to_string(),
+        },
+    );
+
+    choices
 }
 
 pub(super) fn wanted(filter: &str, vid: u16, pid: u16) -> bool {

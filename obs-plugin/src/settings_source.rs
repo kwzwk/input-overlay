@@ -176,7 +176,7 @@ unsafe extern "C" fn source_get_properties(_data: *mut c_void) -> *mut ObsProper
             api,
             g2,
             b"analogsense_note\0",
-            "ᴿ Razer Synapse needs to be installed and running for analogue inputs to be received from this keyboard.<br>ᴾ The official firmware only supports polling, which can lead to lag and missed inputs.<br>ᶠ <a href=\"https://analogsense.org/firmware/\">Custom firmware with full analog report functionality is available.</a><br><br>Analog support comes from <a href=\"https://github.com/calamity-inc/Soup\">Soup</a>, the library behind AnalogSense. Amazing project, please show them some love and PR new keyboards if you can!\0".as_bytes(),
+            "ᴿ Razer Synapse needs to be installed and running for analogue inputs to be received from this keyboard.<br>ᴾ The official firmware only supports polling, which can lead to lag and missed inputs.<br>ᶠ <a href=\"https://analogsense.org/firmware/\">Custom firmware with full analog report functionality is available.</a><br>ᶜ Only over the USB cable. Not over the 2.4 GHz receiver or Bluetooth.<br><br>Analog support comes from <a href=\"https://github.com/calamity-inc/Soup\">Soup</a>, the library behind AnalogSense. Amazing project, please show them some love and PR new keyboards if you can!\0".as_bytes(),
         );
 
         let gp = list(api, g2, b"gamepad_device\0", b"Gamepad\0");

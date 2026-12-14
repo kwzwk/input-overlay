@@ -52,6 +52,7 @@ fn main() {
         .std("c++20")
         .include("Soup")
         .file("soup-bridge/analog.cpp")
+        .file("soup-bridge/hid.cpp")
         .warnings(false)
         .opt_level(2);
 
