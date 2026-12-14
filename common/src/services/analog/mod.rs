@@ -230,7 +230,10 @@ fn read_royuan(shared: &Arc<Shared>, board: Board) {
 
     tracing::info!("analog: device connected");
 
-    let listeners: Vec<_> = (0..board.inputs())
+    let listeners: Vec<_> = board
+        .inputs()
+        .iter()
+        .copied()
         .filter_map(|node| {
             let (board, shared) = (Arc::clone(&board), Arc::clone(shared));
 
