@@ -3,7 +3,6 @@ use std::path::Path;
 //what soup needs for analog keyboards
 const SOUP_SOURCES: &[&str] = &[
     "AnalogueKeyboard",
-    "BitReader",
     "CpuInfo",
     "DigitalKeyboard",
     "HardwareRng",

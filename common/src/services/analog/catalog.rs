@@ -43,6 +43,7 @@ pub const ANALOG_KEYBOARDS: &[AnalogKeyboard] = &[
     keyboard("madlions-mad68he", "Madlions MAD68HE", "ᴾ", 0x373B, &[0x1058, 0x1059, 0x105A, 0x105C, 0x1125]),
     keyboard("madlions-mad68r", "Madlions MAD68R", "ᴾ", 0x373B, &[0x10A7]),
     keyboard("nuphy", "NuPhy keyboards", "", 0x19F5, &[]),
+    keyboard("monsgeek-soup", "MonsGeek 0x3151 (via Soup, test)", "ᶜ", 0x3151, &[]),
     keyboard("razer-huntsman-mini-analog", "Razer Huntsman Mini Analog", "ᴿ", 0x1532, &[0x0282]),
     keyboard("razer-huntsman-v2-analog", "Razer Huntsman V2 Analog", "ᴿ", 0x1532, &[0x0266]),
     keyboard("razer-huntsman-v3-pro", "Razer Huntsman V3 Pro", "ᴿ", 0x1532, &[0x02A6]),
