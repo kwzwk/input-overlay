@@ -7,7 +7,7 @@
 //on its 0xFFFF collections for every key past ~15 counts, and once more with 0 on release.
 //a key held still sends nothing. the flag lives in ram, cable only
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -124,6 +124,10 @@ pub struct Board {
     settings: usize,
     nodes: Vec<Hid>,
 
+    //nodes with input reports.. on windows the settings collection has none
+    inputs: Vec<usize>,
+    listening: AtomicUsize,
+
     unit_mm: f64,
     keymap: Mutex<[Option<u8>; SLOTS]>,
     profile: Mutex<Option<u8>>,
@@ -173,6 +177,18 @@ impl Board {
                 continue;
             }
 
+            let same_ids = |i: usize| {
+                let o = list.info(i);
+                (o.vendor_id, o.product_id) == (info.vendor_id, info.product_id)
+            };
+
+            //serials can be missing, then one board of these ids owns all its nodes
+            let alone = candidates
+                .iter()
+                .filter(|&&i| same_ids(i) && SETTINGS_USAGES.contains(&list.info(i).usage) && list.info(i).feature_len >= REPORT_LEN as u16)
+                .count()
+                == 1;
+
             //the settings node first, then every other 0xFFFF node of the same board that has input reports
             let mut picked = vec![settings];
 
@@ -181,11 +197,24 @@ impl Board {
 
                 other != settings
                     && !used[other]
-                    && (o.vendor_id, o.product_id) == (info.vendor_id, info.product_id)
+                    && same_ids(other)
                     && o.input_len > 1
                     && o.have_permission()
-                    && list.same_device(settings, other)
+                    && (alone || list.same_device(settings, other))
             }));
+
+            let inputs: Vec<usize> = (0..picked.len()).filter(|&n| list.info(picked[n]).input_len > 1).collect();
+
+            for (n, &i) in picked.iter().enumerate() {
+                let o = list.info(i);
+                tracing::info!(
+                    "analog: royuan node {n}: usage 0x{:04X}:0x{:04X} input {} feature {}",
+                    o.usage_page,
+                    o.usage,
+                    o.input_len,
+                    o.feature_len
+                );
+            }
 
             for &i in &picked {
                 used[i] = true;
@@ -197,7 +226,12 @@ impl Board {
                 continue;
             }
 
-            if let Some(board) = Board::open(nodes, (info.vendor_id, info.product_id)) {
+            if inputs.is_empty() {
+                tracing::warn!("analog: royuan board vid=0x{:04X} pid=0x{:04X} has no vendor input collection to read travel from", info.vendor_id, info.product_id);
+                continue;
+            }
+
+            if let Some(board) = Board::open(nodes, inputs, (info.vendor_id, info.product_id)) {
                 found.push(Found::Board(Box::new(board)));
             }
         }
@@ -205,12 +239,14 @@ impl Board {
         found
     }
 
-    fn open(nodes: Vec<Hid>, ids: (u16, u16)) -> Option<Board> {
+    fn open(nodes: Vec<Hid>, inputs: Vec<usize>, ids: (u16, u16)) -> Option<Board> {
         let mut board = Board {
             name: String::new(),
             ids,
             settings: 0,
             nodes,
+            listening: AtomicUsize::new(inputs.len()),
+            inputs,
             unit_mm: unit_mm(None),
             keymap: Mutex::new([None; SLOTS]),
             profile: Mutex::new(None),
@@ -238,8 +274,8 @@ impl Board {
         Some(board)
     }
 
-    pub fn inputs(&self) -> usize {
-        self.nodes.len()
+    pub fn inputs(&self) -> &[usize] {
+        &self.inputs
     }
 
     pub fn disconnected(&self) -> bool {
@@ -382,9 +418,14 @@ impl Board {
         while !self.done.load(Ordering::Relaxed) {
             let n = self.nodes[node].receive(&mut buf);
 
+            //cancelled, unplugged, or a node that cant be read.. the board is gone once no node is left
             if n == 0 {
                 if !self.done.load(Ordering::Relaxed) {
-                    self.gone.store(true, Ordering::Relaxed);
+                    tracing::warn!("analog: {} stopped reading node {node}", self.name);
+
+                    if self.listening.fetch_sub(1, Ordering::Relaxed) == 1 {
+                        self.gone.store(true, Ordering::Relaxed);
+                    }
                 }
 
                 break;
